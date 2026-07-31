@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local secrets
+.env
+
+# Runtime output
+logs/
+charts_out/
+CLAUDE.md
+uv.lock
+PROGRESS.md

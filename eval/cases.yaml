@@ -1,0 +1,70 @@
+# Evaluation cases against the dvdrental sample database.
+# Each case pairs a natural-language question with a known-correct SQL query.
+# The harness runs the agent, then compares its query's result set against
+# the expected query's result set (order-insensitive, numeric-tolerant).
+#
+# NOTE: these were written from the well-documented dvdrental schema but not
+# run against a live instance during authoring — sanity-check them against
+# your actual database and adjust if anything doesn't match.
+
+- id: film_count
+  question: "How many films are in the database?"
+  expected_sql: "SELECT COUNT(*) AS film_count FROM film"
+
+- id: customer_count
+  question: "How many customers are there?"
+  expected_sql: "SELECT COUNT(*) AS customer_count FROM customer"
+
+- id: actor_count
+  question: "How many actors are there?"
+  expected_sql: "SELECT COUNT(*) AS actor_count FROM actor"
+
+- id: top_categories
+  question: "What are the top 5 film categories by number of films?"
+  expected_sql: >
+    SELECT c.name, COUNT(*) AS film_count
+    FROM film_category fc
+    JOIN category c ON c.category_id = fc.category_id
+    GROUP BY c.name
+    ORDER BY film_count DESC
+    LIMIT 5
+
+- id: total_revenue
+  question: "What is the total payment amount collected across all payments?"
+  expected_sql: "SELECT SUM(amount) AS total_revenue FROM payment"
+
+- id: top_customers
+  question: "Which 5 customers have paid the most in total?"
+  expected_sql: >
+    SELECT cu.customer_id, cu.first_name, cu.last_name, SUM(p.amount) AS total_paid
+    FROM payment p
+    JOIN customer cu ON cu.customer_id = p.customer_id
+    GROUP BY cu.customer_id, cu.first_name, cu.last_name
+    ORDER BY total_paid DESC
+    LIMIT 5
+
+- id: rentals_by_store
+  question: "How many rentals has each store handled?"
+  expected_sql: >
+    SELECT i.store_id, COUNT(*) AS rental_count
+    FROM rental r
+    JOIN inventory i ON i.inventory_id = r.inventory_id
+    GROUP BY i.store_id
+    ORDER BY i.store_id
+
+- id: avg_rental_rate
+  question: "What is the average rental rate of films?"
+  expected_sql: "SELECT AVG(rental_rate) AS avg_rental_rate FROM film"
+
+- id: most_common_rating
+  question: "What is the most common film rating?"
+  expected_sql: >
+    SELECT rating, COUNT(*) AS cnt
+    FROM film
+    GROUP BY rating
+    ORDER BY cnt DESC
+    LIMIT 1
+
+- id: outstanding_rentals
+  question: "How many rentals have not yet been returned?"
+  expected_sql: "SELECT COUNT(*) AS outstanding FROM rental WHERE return_date IS NULL"
